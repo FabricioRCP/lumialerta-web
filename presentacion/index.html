@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LumiAlerta · Pitch · Hackathon Smart City San Marcos 2026</title>
+<meta name="description" content="Presentación de LumiAlerta: alumbrado público inteligente. Hackathon Smart City San Marcos 2026, Desafío 2: Energía.">
+<link rel="icon" href="../assets/icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#04162b;font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;color:#092C52}
+body:not(.mouse){cursor:none}
+b,strong{font-weight:700}
+kbd{font:700 .8em Arial;background:rgba(9,44,82,.12);border:1px solid rgba(9,44,82,.3);border-radius:5px;padding:1px 6px;margin-left:6px}
+
+/* ---------- escenario 1600×900 escalado a la pantalla ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1));background:#fff;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.55)}
+.banner{position:absolute;left:0;top:0;width:1600px;height:140px;background:#fff;z-index:3}
+.banner img{position:absolute;left:280px;top:10px;width:1040px;height:121px;animation:fadeDown 1s .1s both}
+.goldline{position:absolute;top:140px;left:0;width:100%;height:10px;z-index:3;background:linear-gradient(90deg,#E8AD27 0%,#E8AD27 40%,#FFE7A3 50%,#E8AD27 60%,#E8AD27 100%);background-size:250% 100%;animation:shimmer 5s linear infinite}
+.bar{position:absolute;top:150px;left:0;width:100%;height:60px;z-index:3;background:#092C52;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 72px 0 66px;font-weight:700;font-size:25px;letter-spacing:.6px;box-shadow:0 4px 10px rgba(9,44,82,.35);overflow:hidden}
+.bar::after{content:"";position:absolute;top:0;left:-30%;width:22%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite}
+.bar .live{display:inline-block;width:12px;height:12px;border-radius:50%;background:#E8AD27;margin-right:14px;vertical-align:1px;animation:live 1.6s infinite}
+#dur,#crit{display:inline-block}
+.flip{animation:flip .6s cubic-bezier(.2,.8,.2,1) both}
+main{position:absolute;top:210px;left:0;width:1600px;height:640px}
+footer{position:absolute;top:850px;left:0;width:100%;height:50px;z-index:3;background:#092C52;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 72px 0 65px;font-size:20px}
+#prog{position:absolute;top:0;left:0;height:4px;width:0;background:#E8AD27;box-shadow:0 0 10px #E8AD27;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+/* luciérnagas de fondo */
+.fly{position:absolute;z-index:0;width:7px;height:7px;border-radius:50%;background:#E8AD27;box-shadow:0 0 14px 4px rgba(232,173,39,.55);opacity:0;animation:fly var(--t) linear var(--dl) infinite}
+
+/* ---------- láminas y animaciones de entrada ---------- */
+.slide{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;transform:translateX(70px);transition:opacity .45s,transform .6s,visibility 0s .6s}
+.slide.past{transform:translateX(-70px)}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .6s .05s,transform .8s cubic-bezier(.2,.8,.2,1) .05s,visibility 0s}
+.slide>*{position:absolute}
+h1{left:75px;top:22px;font-size:56px;line-height:1.15;font-weight:700;white-space:nowrap}
+.on h1{animation:titleIn .9s cubic-bezier(.2,.8,.2,1) both}
+.uline{left:68px;top:108px;width:84px;height:8px;background:#E8AD27;transform-origin:left}
+.on .uline{animation:grow .7s .45s cubic-bezier(.2,.8,.2,1) both}
+.on .a{animation:var(--k,up) .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 1s + .3s)}
+.a-l{--k:fromL}.a-r{--k:fromR}.a-z{--k:zoom}.a-p{--k:pop}.a-dr{--k:drop}
+
+.card{background:#EAF2F8;border-left:8px solid #116A9E;box-shadow:0 5px 12px rgba(9,44,82,.2);padding:24px 28px}
+.card h2{font-size:28px;font-weight:700;letter-spacing:.5px}
+.card p,.card li{font-size:23px;line-height:1.35}
+.ic{position:absolute;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:29px;background:#fff;border:2px solid #116A9E;font-family:"Segoe UI Emoji","Apple Color Emoji",sans-serif}
+.ic.gold{background:#E8AD27;border-color:#E8AD27}
+.tip{left:72px;top:568px;width:1456px;height:50px;background:#F9EAC1;box-shadow:0 4px 8px rgba(9,44,82,.18);display:flex;align-items:center;padding:0 24px;font-size:21px;font-weight:700;overflow:hidden}
+.tip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#E8AD27;transform-origin:bottom}
+.on .tip::before{animation:growY .6s 1s both}
+.tip::after{content:"";position:absolute;top:0;left:-20%;width:12%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg)}
+.on .tip::after{animation:tipShine 1.3s calc(var(--d,0) * 1s + 1s) ease-in-out both}
+.arr{width:38px;height:20px;fill:none;stroke:#116A9E;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.arr .flow{stroke-dasharray:5 4;animation:dash .5s linear infinite}
+
+/* ---------- 1 · presentación ---------- */
+.brand{left:76px;top:22px;font-size:62px;display:flex;align-items:center;gap:22px}
+.logo{width:78px;height:78px;border-radius:8px}
+.on .logo{animation:pop .9s .5s cubic-bezier(.2,.8,.2,1) both,glow 2.6s 1.6s ease-in-out infinite}
+.tagline{left:126px;top:146px;font-size:42px;font-weight:700;white-space:nowrap}
+.type::after{content:"";display:inline-block;width:4px;height:.95em;background:#E8AD27;margin-left:6px;vertical-align:-5px;animation:blink 1s steps(1) infinite}
+.hero{left:1330px;top:18px;width:196px;height:262px}
+.hero .cone,.hero .halo{opacity:0}
+.on .hero .cone,.on .hero .halo{animation:flicker 1.6s .7s both,breathe 3.2s 2.3s ease-in-out infinite}
+.hero .w{opacity:0}
+.on .hero .w{animation:wave 2s ease-out infinite}
+.on .hero .w2{animation-delay:.35s}.on .hero .w3{animation-delay:.7s}
+.hero .lf{transform-box:fill-box;transform-origin:0 50%;animation:sway 3.2s ease-in-out infinite alternate}
+.hero .lf:nth-child(even){animation-duration:2.6s;animation-direction:alternate-reverse}
+.team{left:78px;top:277px;width:708px;height:258px;padding:20px 30px}
+.team h2 span{font-weight:400}
+.team h3{font-size:24px;margin-top:12px}
+.names{display:grid;grid-template-columns:330px 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;margin:4px 0 0 18px}
+.names li{list-style:none;font-size:24px;line-height:1.3}
+.names li::before{content:"–";color:#116A9E;margin-right:14px;font-weight:700}
+.rep{margin-top:10px}
+.chal{left:810px;top:277px;width:708px;height:258px;padding:20px 30px}
+.chal .big{font-size:31px;font-weight:700;margin:14px 0 4px}
+.on .bolt{animation:zap 2.4s 1.8s ease-in-out infinite}
+
+/* ---------- 2 · problema ---------- */
+.diag{left:78px;top:138px;width:650px;height:400px;padding:22px 26px}
+.row{display:flex;gap:16px;align-items:center;margin-top:17px}
+.row .ic{position:static;flex:none;width:52px;height:52px;font-size:25px}
+.row p{font-size:20px;line-height:1.3}
+.evid{left:752px;top:138px;width:768px;height:400px;padding:22px 26px}
+.photos{display:flex;gap:24px;justify-content:center;margin-top:14px}
+.pol{width:212px;background:#fff;padding:8px 8px 6px;box-shadow:0 8px 16px rgba(9,44,82,.28);transform:rotate(var(--rot,0deg));cursor:zoom-in}
+.ph{height:228px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 14s ease-in-out infinite alternate}
+.pol figcaption{font-size:15px;font-weight:700;text-align:center;line-height:1.2;margin-top:6px;min-height:36px;display:grid;place-items:center}
+.card .note{position:absolute;left:26px;right:26px;bottom:12px;text-align:center;font-size:14px;color:#536578;font-style:italic}
+
+/* ---------- 3 · solución ---------- */
+.prop{left:78px;top:138px;width:720px;height:392px}
+.steps{position:relative;margin-top:6px}
+.vline{position:absolute;left:28px;top:44px;bottom:44px;width:3px;background:repeating-linear-gradient(#E8AD27 0 7px,transparent 7px 13px);transform-origin:top}
+.on .vline{animation:growY 1.2s .9s both}
+.step{position:relative;display:flex;gap:20px;align-items:center;margin-top:20px}
+.num{flex:none;width:58px;height:58px;border-radius:50%;background:#E8AD27;font-weight:700;font-size:26px;display:grid;place-items:center}
+.on .num{animation:ring 2.6s ease-out infinite;animation-delay:calc(var(--n) * .87s + 2s)}
+.step h4{font-size:28px}
+.step p{font-size:21px;line-height:1.3}
+.vd{left:822px;top:138px;width:696px;height:392px}
+.vs{display:flex;align-items:center;gap:18px;margin-top:20px}
+.pill{flex:none;width:194px;height:48px;border-radius:24px;background:#C9D6E3;color:#536578;font-weight:700;font-size:18px;letter-spacing:1px;display:grid;place-items:center}
+.vs p{font-size:21px;line-height:1.3;color:#3d4f63}
+.win .pill{background:#E8AD27;color:#092C52}
+.win p{color:#092C52}
+.on .win .pill{animation:glowGold 2.2s 2.4s ease-in-out infinite}
+.extra{font-size:20px!important;margin-top:18px}
+
+/* ---------- 4 · arquitectura ---------- */
+.box{top:153px;width:338px;height:197px;background:#EAF2F8;box-shadow:0 5px 12px rgba(9,44,82,.2);text-align:center;padding:34px 22px 0}
+.box h3{font-size:28px;letter-spacing:1px}
+.box p{font-size:22px;line-height:1.3;margin-top:22px}
+.box .ic{right:10px;top:9px;width:52px;height:52px;font-size:23px}
+.box::after{content:"";position:absolute;inset:0;border:3px solid #E8AD27;opacity:0;pointer-events:none}
+.on .box::after{animation:hl 4s infinite;animation-delay:calc(var(--n) * 1s + 2.2s)}
+.tech{left:78px;top:385px;width:1440px;height:143px;padding:20px 26px}
+.tech h2{font-size:27px}
+.chips{display:flex;gap:12px;margin-top:16px}
+.chip{border:2px solid #116A9E;border-radius:24px;padding:8px 20px;font-size:19px;font-weight:700;background:#fff;white-space:nowrap}
+.chip.dark{background:#092C52;color:#fff;border-color:#092C52}
+
+/* ---------- 5 · demo ---------- */
+.browser{left:78px;top:138px;width:810px;background:#1d1b18;border-radius:10px;overflow:hidden;box-shadow:0 12px 30px rgba(9,44,82,.38);cursor:pointer}
+.bbar{height:30px;display:flex;align-items:center;gap:7px;padding:0 12px;background:#2b2925}
+.bbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+.bbar i:nth-child(2){background:#febc2e}.bbar i:nth-child(3){background:#28c840}
+.bbar span{margin-left:14px;flex:1;background:#1d1b18;color:#cfc7b8;font-size:13px;border-radius:6px;padding:3px 12px}
+.shot{position:relative;overflow:hidden}
+.shot img{display:block;width:100%}
+.scan{position:absolute;left:0;right:0;top:-70px;height:70px;background:linear-gradient(transparent,rgba(240,107,48,.28),transparent);animation:scan 3.4s linear infinite}
+.ping{position:absolute;left:36.15%;top:60.8%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #ff4d4d;animation:ping 1.6s ease-out infinite}
+.ping+.ping{animation-delay:.8s}
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:40px;padding:16px 30px;background:#E8AD27;color:#092C52;font:700 25px Arial;cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.45);animation:pulse 1.8s ease-in-out infinite}
+.play kbd{background:rgba(9,44,82,.15)}
+.state{left:925px;top:138px;width:595px;height:402px}
+.status{margin-top:8px}
+.status li{list-style:none;display:flex;align-items:center;gap:14px;font-size:22px;margin-top:15px}
+.dot{flex:none;width:20px;height:20px;border-radius:50%}
+.dot.g{background:#2DB55D;animation:live 1.6s infinite}
+.dot.o{background:#F39C24}.dot.x{background:#8A96A3}.dot.b{background:#116A9E}
+.qrrow{display:flex;gap:20px;align-items:center;margin-top:24px}
+.qrrow img{width:100px;height:100px;background:#fff}
+.qrrow b{display:block;font-size:21px}
+.qrrow a{font-size:23px;font-weight:700;color:#116A9E;text-decoration:none}
+
+/* ---------- 6 · impacto ---------- */
+.stat{top:128px;width:468px;height:84px;border:2px solid #C9D6E3;border-radius:14px;background:#fff;display:flex;align-items:center;gap:16px;padding:0 14px;box-shadow:0 3px 8px rgba(9,44,82,.08)}
+.stat .ic{position:static;flex:none;width:60px;height:60px}
+.stat b{font-size:33px;display:block;line-height:1.05}
+.stat small{font-size:17px;color:#536578;letter-spacing:.3px}
+.kpi{left:78px;top:225px;width:1440px}
+.tr{display:grid;grid-template-columns:413px 276px 312px 439px;gap:2px;margin-bottom:5px}
+.tr>div{background:#EAF2F8;padding:0 18px;min-height:80px;display:flex;align-items:center;font-size:21px;line-height:1.28;box-shadow:0 3px 6px rgba(9,44,82,.15)}
+.tr.th>div{background:#092C52;color:#fff;font-size:28px;font-weight:700;min-height:76px}
+.tr .c{justify-content:center;text-align:center}
+.tr .meta{color:#1E8449;font-weight:700;justify-content:center;text-align:center}
+.on .meta{animation:greenFlash 1.4s 2s both}
+.ref{left:86px;top:500px;font-size:21px}
+
+/* ---------- 7 · viabilidad ---------- */
+.cost{left:78px;top:138px;width:702px;height:402px}
+.lines{margin-top:8px}
+.lines li{list-style:none;font-size:23px;line-height:1.5}
+.split{left:52px;top:262px;width:588px;height:44px;display:flex;background:#d7e2ec;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden}
+.split span{display:grid;place-items:center;overflow:hidden}
+.split .n{width:82%;background:#092C52;color:#fff}
+.split .g{width:18%;background:#E8AD27}
+.on .split .n{animation:barW 1.3s 1.6s cubic-bezier(.2,.8,.2,1) both}
+.on .split .g{animation:barW .8s 2.7s cubic-bezier(.2,.8,.2,1) both}
+.card .total{left:52px;top:330px;font-size:25px}
+.total em{font-style:normal;font-weight:700;color:#1E8449;font-size:28px}
+.mini{position:absolute;right:20px;bottom:20px;border:0;border-radius:22px;padding:9px 16px;background:#092C52;color:#fff;font:700 16px Arial;cursor:pointer;box-shadow:0 4px 10px rgba(9,44,82,.3)}
+.mini:hover,.play:hover{filter:brightness(1.1)}
+.mini kbd{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.35)}
+.risk{left:804px;top:138px;width:714px;height:402px}
+.bul{margin-top:10px}
+.bul li{list-style:none;position:relative;padding-left:38px;font-size:23px;margin-top:20px}
+.bul li::before{content:"";position:absolute;left:8px;top:10px;width:12px;height:12px;border-radius:50%;background:#E8AD27;box-shadow:0 0 0 4px rgba(232,173,39,.25)}
+
+/* ---------- 8 · cierre ---------- */
+.rm{top:150px;width:340px;height:198px;background:#092C52;color:#fff;padding:22px;box-shadow:0 6px 14px rgba(9,44,82,.3);overflow:hidden}
+.rm b{color:#E8AD27;font-size:30px}
+.rm p{font-size:31px;font-weight:700;line-height:1.25;margin-top:26px}
+.rm::after{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg)}
+.on .rm::after{animation:rmShine 4s infinite;animation-delay:calc(var(--n) * .6s + 2.4s)}
+.next{left:86px;top:386px;width:1260px;font-size:29px;line-height:1.25;font-weight:700}
+.next span{color:#116A9E}
+.motto{left:86px;top:478px;font-size:27px;color:#1b2a3a}
+.qr8{left:1380px;top:384px;width:126px;height:126px;border:1px solid #ccd6e0;background:#fff}
+.on .qr8{animation:pop .8s 2.2s cubic-bezier(.2,.8,.2,1) both,ringSq 2.4s 3.2s ease-out infinite}
+.thanks{font-size:22px;letter-spacing:.4px}
+.spark{position:absolute;z-index:5;width:9px;height:9px;border-radius:50%;background:#E8AD27;box-shadow:0 0 10px 2px #FFD36B;pointer-events:none;animation:burst 1.5s cubic-bezier(.1,.7,.3,1) forwards}
+.spark.n{background:#116A9E;box-shadow:none}
+
+/* ---------- capas: demo, foto, ayuda, controles ---------- */
+#ov{position:fixed;inset:0;z-index:50;background:#04162b;display:none;flex-direction:column;cursor:auto}
+#ov.show{display:flex;animation:ovIn .45s cubic-bezier(.2,.8,.2,1)}
+.ovbar{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:#092C52;color:#fff;font:700 17px Arial;border-bottom:3px solid #E8AD27}
+.ovbar .sp{flex:1}
+.ovbar a,.ovbar button{color:#092C52;background:#E8AD27;border:0;border-radius:18px;padding:7px 14px;font:700 15px Arial;cursor:pointer;text-decoration:none}
+.ovbar .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+#ov iframe{flex:1;width:100%;border:0;background:#1d1b18}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(4,22,43,.93);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out}
+#lb.show{display:flex}
+#lb img{max-height:86vh;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoom .4s cubic-bezier(.2,.8,.2,1)}
+#lb p{color:#fff;font:700 20px Arial}
+#hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;background:rgba(9,44,82,.94);color:#fff;padding:10px 18px;border-radius:24px;font:15px Arial;white-space:nowrap;transition:opacity .6s;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#hint kbd{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;margin:0 4px 0 10px}
+#hint.hide{opacity:0;pointer-events:none}
+#nav{position:fixed;right:16px;bottom:14px;z-index:40;display:flex;gap:8px;opacity:0;transition:opacity .3s}
+body.mouse #nav{opacity:1}
+#nav button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(9,44,82,.9);color:#fff;font:700 20px Arial;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#nav button:hover{background:#E8AD27;color:#092C52}
+#timer{position:fixed;top:12px;right:14px;z-index:40;background:rgba(9,44,82,.94);color:#fff;font:700 18px Consolas,monospace;padding:8px 14px;border-radius:20px;display:none}
+#timer.show{display:block}
+#timer.warn{background:#E8AD27;color:#092C52}
+#timer.over{background:#d63b3b}
+
+/* ---------- keyframes ---------- */
+@keyframes up{from{opacity:0;transform:translateY(34px)}}
+@keyframes fromL{from{opacity:0;transform:translateX(-70px)}}
+@keyframes fromR{from{opacity:0;transform:translateX(70px)}}
+@keyframes zoom{from{opacity:0;transform:scale(.86)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-90px) rotate(-14deg) scale(1.1)}}
+@keyframes titleIn{from{opacity:0;transform:translateY(26px);letter-spacing:.1em;filter:blur(6px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes barW{from{width:0}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes sweep{0%,60%{left:-30%}100%{left:130%}}
+@keyframes flip{from{opacity:0;transform:translateY(-14px) rotateX(80deg)}}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(45,181,93,.6)}100%{box-shadow:0 0 0 12px rgba(45,181,93,0)}}
+@keyframes fly{0%{opacity:0;transform:translate(0,0)}15%{opacity:.45}85%{opacity:.3}100%{opacity:0;transform:translate(var(--x),-240px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(240,107,48,0)}50%{box-shadow:0 0 26px 6px rgba(240,107,48,.55)}}
+@keyframes blink{50%{opacity:0}}
+@keyframes flicker{0%{opacity:0}12%{opacity:.9}16%{opacity:.1}26%{opacity:1}30%{opacity:.25}45%,100%{opacity:1}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.72}}
+@keyframes wave{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes zap{0%,70%,100%{transform:scale(1) rotate(0)}76%{transform:scale(1.18) rotate(-10deg)}82%{transform:scale(1.18) rotate(10deg)}88%{transform:scale(1.05) rotate(0)}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.16) translateY(-3%)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(232,173,39,.7)}70%,100%{box-shadow:0 0 0 16px rgba(232,173,39,0)}}
+@keyframes glowGold{0%,100%{box-shadow:0 0 0 0 rgba(232,173,39,.0)}50%{box-shadow:0 0 22px 6px rgba(232,173,39,.6)}}
+@keyframes hl{0%,30%,100%{opacity:0}8%,22%{opacity:1;box-shadow:0 0 26px rgba(232,173,39,.7)}}
+@keyframes dash{to{stroke-dashoffset:-9}}
+@keyframes scan{to{top:100%}}
+@keyframes ping{from{transform:scale(1);opacity:1}to{transform:scale(4);opacity:0}}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes greenFlash{0%{background:#EAF2F8}35%{background:#cdeed8}100%{background:#EAF2F8}}
+@keyframes rmShine{0%{left:-40%}25%,100%{left:140%}}
+@keyframes ringSq{0%{box-shadow:0 0 0 0 rgba(17,106,158,.5)}70%,100%{box-shadow:0 0 0 16px rgba(17,106,158,0)}}
+@keyframes tipShine{from{left:-20%}to{left:120%}}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@keyframes ovIn{from{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="banner"><img src="img/logos.png" alt="Universidad Nacional Mayor de San Marcos · CITE · Facultad de Ingeniería Electrónica y Eléctrica UNMSM"></div>
+  <div class="goldline"></div>
+  <div class="bar"><span><i class="live"></i>HACKATHON 2026 &nbsp;|&nbsp; SMART CITY SAN MARCOS</span><span id="dur"></span></div>
+
+  <main>
+    <!-- 1 · Presentación -->
+    <section class="slide" data-dur="20 s" data-crit="Usuario y presentación" data-burst="455,270,1300">
+      <h1 class="brand">LumiAlerta <img class="logo" src="../assets/icon-192.png" alt="Logo de LumiAlerta"></h1>
+      <div class="uline"></div>
+      <p class="tagline"><span class="type" data-text="Si un poste deja de alumbrar, LumiAlerta lo va a detectar."></span></p>
+      <svg class="hero a a-z" style="--d:.2" viewBox="0 0 600 800" aria-hidden="true">
+        <defs>
+          <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A" stop-opacity=".8"/><stop offset="1" stop-color="#E8AD27" stop-opacity="0"/></linearGradient>
+          <radialGradient id="halo"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".35" stop-color="#E8AD27" stop-opacity=".55"/><stop offset="1" stop-color="#E8AD27" stop-opacity="0"/></radialGradient>
+          <g id="leaf"><path d="M0 0 C18 -26 58 -30 84 0 C58 30 18 26 0 0 Z"/><path d="M4 0 L78 0" stroke="#0F3D2E" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+        </defs>
+        <path class="cone" d="M398 212 L250 760 L590 760 Z" fill="url(#cone)"/>
+        <circle class="halo" cx="420" cy="196" r="120" fill="url(#halo)"/>
+        <ellipse cx="300" cy="768" rx="260" ry="26" fill="#EAF2F8"/>
+        <path d="M120 760 q8 -30 14 0 M150 760 q10 -40 16 0 M430 760 q8 -32 14 0 M462 760 q10 -42 16 0" stroke="#6CC08B" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="236" y="170" width="26" height="595" rx="10" fill="#092C52"/>
+        <rect x="222" y="720" width="54" height="40" rx="8" fill="#116A9E"/>
+        <path d="M249 186 C 270 120, 360 110, 410 150" stroke="#092C52" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M372 150 h86 a10 10 0 0 1 10 12 l-10 28 h-86 l-10 -28 a10 10 0 0 1 10 -12 z" fill="#116A9E"/>
+        <rect x="380" y="188" width="70" height="14" rx="7" fill="#FFF3C4"/>
+        <g>
+          <g class="lf" fill="#2F9E5B"><use href="#leaf" transform="translate(262 640) rotate(-30) scale(1.1)"/></g>
+          <g class="lf" fill="#6CC08B"><use href="#leaf" transform="translate(236 600) rotate(200) scale(1.0)"/></g>
+          <g class="lf" fill="#A8DDB5"><use href="#leaf" transform="translate(262 540) rotate(-45) scale(.9)"/></g>
+          <g class="lf" fill="#2F9E5B"><use href="#leaf" transform="translate(236 480) rotate(215) scale(.95)"/></g>
+          <g class="lf" fill="#6CC08B"><use href="#leaf" transform="translate(262 420) rotate(-20) scale(.8)"/></g>
+          <g class="lf" fill="#A8DDB5"><use href="#leaf" transform="translate(236 360) rotate(190) scale(.75)"/></g>
+          <g class="lf" fill="#2F9E5B"><use href="#leaf" transform="translate(262 300) rotate(-55) scale(.7)"/></g>
+          <g class="lf" fill="#6CC08B"><use href="#leaf" transform="translate(300 128) rotate(-120) scale(.6)"/></g>
+          <g class="lf" fill="#A8DDB5"><use href="#leaf" transform="translate(340 118) rotate(-60) scale(.55)"/></g>
+        </g>
+        <g fill="#2F9E5B"><use href="#leaf" transform="translate(250 750) rotate(-150) scale(1.8)"/></g>
+        <g fill="#6CC08B"><use href="#leaf" transform="translate(250 750) rotate(-35) scale(1.7)"/></g>
+        <g fill="#A8DDB5"><use href="#leaf" transform="translate(250 752) rotate(-95) scale(1.3)"/></g>
+        <g stroke="#E8AD27" stroke-width="7" fill="none" stroke-linecap="round">
+          <path class="w w1" d="M478 140 a26 26 0 0 1 0 40"/>
+          <path class="w w2" d="M494 126 a44 44 0 0 1 0 68"/>
+          <path class="w w3" d="M510 112 a62 62 0 0 1 0 96"/>
+        </g>
+      </svg>
+      <div class="card team a a-l" style="--d:.55">
+        <div class="ic" style="right:16px;top:16px">👥</div>
+        <h2>EQUIPO: <span>LumiAlerta</span></h2>
+        <h3>Integrantes:</h3>
+        <ul class="names">
+          <li class="a" style="--d:.9">Fabricio Ricapa (UTEC)</li>
+          <li class="a" style="--d:1">Mario Paucar (UTEC)</li>
+          <li class="a" style="--d:1.1">Luis Quispe (UTEC)</li>
+          <li class="a" style="--d:1.2">Wesley Laura (UTEC)</li>
+          <li class="a" style="--d:1.3">Mathias Vilca (PUCP)</li>
+        </ul>
+        <p class="rep a" style="--d:1.45"><b>Representante:</b> Fabricio Ricapa Pérez Roca</p>
+      </div>
+      <div class="card chal a a-r" style="--d:.7">
+        <div class="ic gold bolt" style="right:16px;top:16px">⚡</div>
+        <h2>DESAFÍO Y SECTOR</h2>
+        <p class="big a" style="--d:1.05">Desafío 2: Energía</p>
+        <p class="a" style="--d:1.2">Alumbrado público inteligente</p>
+        <p class="a" style="--d:1.35"><b>Sectores:</b> Municipalidades y Universidades</p>
+      </div>
+      <div class="tip a" style="--d:1.6">Objetivo: que ningún poste quede apagado sin que alguien lo sepa, y medir cuánta energía se pierde.</div>
+    </section>
+
+    <!-- 2 · Problema -->
+    <section class="slide" data-dur="1 min" data-crit="Impacto">
+      <h1>Problema real y usuarios beneficiarios</h1>
+      <div class="uline"></div>
+      <div class="card diag a a-l" style="--d:.3">
+        <h2>DIAGNÓSTICO</h2>
+        <div class="row a a-l" style="--d:.6"><span class="ic">👀</span><p><b>Fallas invisibles:</b> la reparación depende de que un vecino reclame.</p></div>
+        <div class="row a a-l" style="--d:.75"><span class="ic">⚠️</span><p><b>Más inseguridad:</b> calles oscuras, más riesgo de robos y accidentes.</p></div>
+        <div class="row a a-l" style="--d:.9"><span class="ic">⚡</span><p><b>Desperdicio:</b> fotoceldas averiadas dejan lámparas prendidas de día (hasta 54 kWh/mes por poste).</p></div>
+        <div class="row a a-l" style="--d:1.05"><span class="ic">👥</span><p><b>Afectados:</b> quienes transitan de noche, la municipalidad y los técnicos.</p></div>
+      </div>
+      <div class="card evid a a-r" style="--d:.45">
+        <h2>EVIDENCIA EN EL CAMPUS</h2>
+        <div class="photos">
+          <figure class="pol a a-dr" style="--d:.9;--rot:-3deg"><div class="ph"><img src="img/foto1.jpg" alt="Torre móvil de luz con generador en el campus"></div><figcaption>Torre móvil de luz con generador</figcaption></figure>
+          <figure class="pol a a-dr" style="--d:1.1;--rot:2deg"><div class="ph"><img src="img/foto2.jpg" alt="Poste con reflectores LED añadidos"></div><figcaption>Poste con reflectores LED añadidos</figcaption></figure>
+          <figure class="pol a a-dr" style="--d:1.3;--rot:-1.5deg"><div class="ph"><img src="img/foto3.jpg" alt="Poste alto con reflector adicional"></div><figcaption>Poste alto con reflector adicional</figcaption></figure>
+        </div>
+        <p class="note a" style="--d:1.6">Fotos del equipo · Ciudad Universitaria UNMSM · 1 de diciembre de 2026</p>
+      </div>
+      <div class="tip a" style="--d:1.8">Brecha: alumbrado variado y sin monitoreo en tiempo real → LumiAlerta detecta fallas en minutos, no en días.</div>
+    </section>
+
+    <!-- 3 · Solución -->
+    <section class="slide" data-dur="50 s" data-crit="Innovación">
+      <h1>Solución tecnológica e innovación</h1>
+      <div class="uline"></div>
+      <div class="card prop a a-l" style="--d:.3">
+        <h2>PROPUESTA</h2>
+        <div class="steps">
+          <i class="vline"></i>
+          <div class="step a a-l" style="--d:.6"><span class="num" style="--n:0">1</span><div><h4>Mide</h4><p>Un nodo en el poste registra si la lámpara enciende y cuánto consume.</p></div></div>
+          <div class="step a a-l" style="--d:.85"><span class="num" style="--n:1">2</span><div><h4>Compara</h4><p>Reglas por horario + IA: ¿falla real o corte de energía?</p></div></div>
+          <div class="step a a-l" style="--d:1.1"><span class="num" style="--n:2">3</span><div><h4>Avisa</h4><p>Alerta al técnico con ubicación; mapa y KPIs para la municipalidad.</p></div></div>
+        </div>
+      </div>
+      <div class="card vd a a-r" style="--d:.45">
+        <h2>VALOR DIFERENCIAL</h2>
+        <div class="vs a a-r" style="--d:.9"><span class="pill">HOY</span><p>Depende de reclamos lo que demora días</p></div>
+        <div class="vs a a-r" style="--d:1.1"><span class="pill">TELEGESTIÓN</span><p>Suele exigir luminarias compatibles y más inversión</p></div>
+        <div class="vs win a a-p" style="--d:1.4"><span class="pill">LUMIALERTA</span><p><b>Minutos · ~S/ 107 por poste · usa la luminaria actual</b></p></div>
+        <p class="extra a" style="--d:1.7"><b>Extra:</b> IA que filtra falsas alarmas, mapa de calor de fallas y reporte vecinal por QR.</p>
+      </div>
+      <div class="tip a" style="--d:1.9">IoT con valor real: sin un sensor en el poste, la falla solo se conoce cuando alguien reclama.</div>
+    </section>
+
+    <!-- 4 · Arquitectura -->
+    <section class="slide" data-dur="50 s" data-crit="Innovación y viabilidad">
+      <h1>Arquitectura tecnológica</h1>
+      <div class="uline"></div>
+      <div class="box a" style="--d:.3;--n:0;left:78px"><span class="ic">📡</span><h3>ENTRADA</h3><p>Nodo ESP32 + sensores de corriente, voltaje y luz</p></div>
+      <svg class="arr a a-l" style="--d:.5;left:417px;top:241px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="box a" style="--d:.55;--n:1;left:455px"><span class="ic">⚙️</span><h3>PROCESO</h3><p>Reglas + IA: falla real o anomalía externa</p></div>
+      <svg class="arr a a-l" style="--d:.75;left:794px;top:241px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="box a" style="--d:.8;--n:2;left:832px"><span class="ic">🗺️</span><h3>PLATAFORMA</h3><p>Web en la nube · mapa de calor · KPIs · 3D y AR</p></div>
+      <svg class="arr a a-l" style="--d:1;left:1170px;top:241px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="box a" style="--d:1.05;--n:3;left:1208px"><span class="ic">🔔</span><h3>SALIDA</h3><p>Alerta al técnico, mapa para serenazgo, QR</p></div>
+      <div class="card tech a" style="--d:1.3">
+        <h2>TECNOLOGÍAS Y REQUERIMIENTOS</h2>
+        <div class="chips">
+          <span class="chip a a-p" style="--d:1.55">Wi-Fi / LoRa</span>
+          <span class="chip a a-p" style="--d:1.62">MQTT</span>
+          <span class="chip a a-p" style="--d:1.69">JavaScript</span>
+          <span class="chip a a-p" style="--d:1.76">Leaflet + OpenStreetMap</span>
+          <span class="chip a a-p" style="--d:1.83">Vercel (nube)</span>
+          <span class="chip a a-p" style="--d:1.9">Bot de Telegram</span>
+          <span class="chip dark a a-p" style="--d:2.05">🔒 Sin datos personales</span>
+        </div>
+      </div>
+      <div class="tip a" style="--d:2.1">Demo: la plataforma es real; los nodos se simulan con el mismo formato de datos que enviaría el ESP32.</div>
+    </section>
+
+    <!-- 5 · Demostración -->
+    <section class="slide" data-dur="2 min" data-crit="Demostración">
+      <h1>Demostración preliminar</h1>
+      <div class="uline"></div>
+      <div class="browser a a-l" style="--d:.3" data-open="demo" title="Abrir la demo en vivo">
+        <div class="bbar"><i></i><i></i><i></i><span>🔒 lumialerta-web.vercel.app</span></div>
+        <div class="shot">
+          <img src="img/demo.png" alt="Web de LumiAlerta: mapa de la Ciudad Universitaria con una falla real en rojo y un corte filtrado por la IA en violeta">
+          <i class="scan"></i><i class="ping"></i><i class="ping"></i>
+          <button class="play" data-open="demo">▶ Abrir demo en vivo <kbd>D</kbd></button>
+        </div>
+      </div>
+      <div class="card state a a-r" style="--d:.45">
+        <h2>ESTADO DEL PROYECTO</h2>
+        <ul class="status">
+          <li class="a a-r" style="--d:.8"><i class="dot g"></i><span><b>Funciona:</b> web, IA, mapa de calor, 3D y AR</span></li>
+          <li class="a a-r" style="--d:.95"><i class="dot o"></i><span><b>Simulado:</b> 30 nodos y datos de entrenamiento</span></li>
+          <li class="a a-r" style="--d:1.1"><i class="dot x"></i><span><b>Pendiente:</b> nodo físico ESP32</span></li>
+          <li class="a a-r" style="--d:1.25"><i class="dot b"></i><span><b>Uso de IA:</b> apoyo en código</span></li>
+        </ul>
+        <div class="qrrow a a-z" style="--d:1.5"><img src="img/qr.png" alt="Código QR a lumialerta-web.vercel.app"><div><b>Evidencia — pruébalo:</b><a href="https://lumialerta-web.vercel.app" target="_blank" rel="noopener">lumialerta-web.vercel.app</a></div></div>
+      </div>
+      <div class="tip a" style="--d:1.7">En vivo: tapamos la cámara → alerta en menos de 1 s; simulamos un corte → la IA evita órdenes falsas.</div>
+    </section>
+
+    <!-- 6 · Impacto -->
+    <section class="slide" data-dur="1 min" data-crit="Impacto">
+      <h1>Impacto e indicadores Smart City</h1>
+      <div class="uline"></div>
+      <div class="stat a a-p" style="--d:.3;left:78px"><span class="ic gold">⏱️</span><div><b>&lt; <span class="cnt" data-to="10" data-delay="700">10</span> min</b><small>para detectar una falla</small></div></div>
+      <div class="stat a a-p" style="--d:.45;left:564px"><span class="ic gold">⚡</span><div><b><span class="cnt" data-to="54" data-delay="850">54</span> kWh/mes</b><small>recuperables por lámpara prendida de día</small></div></div>
+      <div class="stat a a-p" style="--d:.6;left:1050px"><span class="ic gold">🌿</span><div><b>S/ <span class="cnt" data-to="40" data-delay="1000">40</span>/mes</b><small>por poste con encendido diurno</small></div></div>
+      <div class="kpi">
+        <div class="tr th a" style="--d:.85"><div>Indicador / unidad</div><div>Línea base</div><div>Meta esperada</div><div>Método / fuente</div></div>
+        <div class="tr a a-l" style="--d:1.1"><div><b>Tiempo de detección de una falla</b></div><div>Días</div><div class="meta">Menos de 10 minutos</div><div class="c">Hora de la falla vs. hora de la alerta</div></div>
+        <div class="tr a a-l" style="--d:1.3"><div><b>Energía perdida por encendido diurno</b></div><div>Hasta 54 kWh/mes por poste</div><div class="meta">0 kWh: se corrige el mismo día</div><div class="c">Sensor de corriente · 150 W × 12 h × 30 días</div></div>
+      </div>
+      <p class="ref a" style="--d:1.6"><b>Referencia técnica:</b> ISO 37120 (consumo del alumbrado público) e ISO 37122 (alumbrado con gestión inteligente).</p>
+    </section>
+
+    <!-- 7 · Viabilidad -->
+    <section class="slide" data-dur="40 s" data-crit="Viabilidad">
+      <h1>Viabilidad técnica y económica</h1>
+      <div class="uline"></div>
+      <div class="card cost a a-l" style="--d:.3">
+        <h2>RECURSOS Y COSTOS</h2>
+        <ul class="lines">
+          <li class="a a-l" style="--d:.6"><b>Nodo por poste:</b> S/ <span class="cnt" data-to="107" data-delay="900">107</span> (ESP32, sensores, fuente, caja IP65)</li>
+          <li class="a a-l" style="--d:.75"><b>Hardware piloto (30 postes):</b> S/ <span class="cnt" data-to="3210" data-delay="1050">3,210</span></li>
+          <li class="a a-l" style="--d:.9"><b>Gateway LoRa (1 para el campus):</b> ~S/ <span class="cnt" data-to="700" data-delay="1200">700</span></li>
+          <li class="a a-l" style="--d:1.05"><b>Software / nube:</b> S/ 0 en el piloto (planes gratuitos)</li>
+        </ul>
+        <div class="split a" style="--d:1.2"><span class="n">Nodos 82 %</span><span class="g">18 %</span></div>
+        <p class="total a" style="--d:1.5"><b>Total inicial estimado:</b> <em>≈ S/ <span class="cnt" data-to="3910" data-delay="1900">3,910</span></em></p>
+        <button class="mini a a-p" style="--d:1.8" data-open="nodo">🧊 Ver el nodo en 3D <kbd>N</kbd></button>
+      </div>
+      <div class="card risk a a-r" style="--d:.45">
+        <h2>FACTIBILIDAD Y RIESGOS</h2>
+        <ul class="bul">
+          <li class="a a-r" style="--d:.8"><b>Equipo:</b> 5 devs de software; hardware con el CITE</li>
+          <li class="a a-r" style="--d:.95"><b>Riesgo:</b> sin señal → LoRa de largo alcance</li>
+          <li class="a a-r" style="--d:1.1"><b>Datos:</b> sin cámaras ni datos personales</li>
+          <li class="a a-r" style="--d:1.25"><b>Permisos:</b> universidad o municipalidad y distribuidora</li>
+          <li class="a a-r" style="--d:1.4"><b>Escalable:</b> el mismo nodo sirve en cualquier distrito</li>
+        </ul>
+      </div>
+      <div class="tip a" style="--d:1.9">💡&nbsp; Una lámpara prendida de día pierde ~S/ 40 al mes.</div>
+    </section>
+
+    <!-- 8 · Cierre -->
+    <section class="slide" data-dur="20 s" data-crit="Viabilidad, impacto y presentación" data-burst="250,803,2900">
+      <h1>Continuidad con el CITE y conclusión</h1>
+      <div class="uline"></div>
+      <div class="rm a a-l" style="--d:.3;--n:0;left:78px"><b>01</b><p>Nodo físico<br>ESP32</p></div>
+      <svg class="arr a a-l" style="--d:.55;left:417px;top:239px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="rm a a-l" style="--d:.6;--n:1;left:454px"><b>02</b><p>Prueba en<br>5 postes</p></div>
+      <svg class="arr a a-l" style="--d:.85;left:792px;top:239px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="rm a a-l" style="--d:.9;--n:2;left:829px"><b>03</b><p>Piloto: 30<br>postes del campus</p></div>
+      <svg class="arr a a-l" style="--d:1.15;left:1168px;top:239px" viewBox="0 0 38 20"><path class="flow" d="M2 10H32"/><path d="M26 4l8 6-8 6"/></svg>
+      <div class="rm a a-l" style="--d:1.2;--n:3;left:1205px"><b>04</b><p>Escalar a la<br>municipalidad</p></div>
+      <p class="next a" style="--d:1.5">Próximo paso: <span>construir y probar el nodo ESP32 con el Laboratorio Smart Campus del CITE</span></p>
+      <p class="motto a" style="--d:1.8">Menos fallas, más iluminación; más seguridad para nuestra población</p>
+      <img class="qr8" src="img/qr.png" alt="Código QR a lumialerta-web.vercel.app">
+      <div class="tip thanks a" style="--d:2.1">Gracias &nbsp;|&nbsp; lumialerta-web.vercel.app</div>
+    </section>
+  </main>
+
+  <footer><span id="crit"></span><b id="num"></b><i id="prog"></i></footer>
+</div>
+
+<div id="ov" role="dialog" aria-label="Demo en vivo">
+  <div class="ovbar"><span id="ovT"></span><span class="sp"></span>
+    <button data-open="demo" class="ghost">Monitoreo</button><button data-open="nodo" class="ghost">Nodo 3D</button>
+    <a id="ovNew" target="_blank" rel="noopener">Abrir en pestaña ↗</a><button id="ovX">✕ Volver a la presentación (Esc)</button></div>
+  <iframe title="LumiAlerta en vivo" allow="camera; microphone; xr-spatial-tracking; fullscreen; geolocation" allowfullscreen></iframe>
+</div>
+<div id="lb"><img alt=""><p></p></div>
+<div id="hint"><kbd>→</kbd>siguiente <kbd>←</kbd>anterior <kbd>F</kbd>pantalla completa <kbd>D</kbd>demo <kbd>N</kbd>nodo 3D <kbd>T</kbd>cronómetro <kbd>H</kbd>ocultar</div>
+<div id="nav"><button id="bPrev" title="Anterior (←)">‹</button><button id="bFs" title="Pantalla completa (F)">⛶</button><button id="bNext" title="Siguiente (→)">›</button></div>
+<div id="timer"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $("#stage"), slides = $$(".slide"), N = slides.length;
+const fit = () => stage.style.setProperty("--s", Math.min(innerWidth / 1600, innerHeight / 900));
+addEventListener("resize", fit); fit();
+
+// luciérnagas de fondo
+for (let i = 0; i < 16; i++) {
+  const f = document.createElement("i");
+  f.className = "fly";
+  f.style.cssText = `left:${Math.random() * 1600}px;top:${220 + Math.random() * 420}px;--t:${8 + Math.random() * 8}s;--dl:${-Math.random() * 14}s;--x:${(Math.random() - .5) * 180}px`;
+  $("main").prepend(f);
+}
+
+const ease = t => 1 - Math.pow(1 - t, 3);
+function countUp(el) {
+  const to = +el.dataset.to;
+  clearTimeout(el._t); cancelAnimationFrame(el._r);
+  el.textContent = "0";
+  el._t = setTimeout(() => {
+    const t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 1400);
+      el.textContent = Math.round(to * ease(k)).toLocaleString("en-US");
+      if (k < 1) el._r = requestAnimationFrame(step);
+    };
+    el._r = requestAnimationFrame(step);
+  }, +(el.dataset.delay || 900));
+}
+function typewrite(el) {
+  const s = el.dataset.text;
+  clearTimeout(el._t); clearInterval(el._i);
+  el.textContent = "";
+  let k = 0;
+  el._t = setTimeout(() => { el._i = setInterval(() => { el.textContent = s.slice(0, ++k); if (k >= s.length) clearInterval(el._i); }, 38); }, 700);
+}
+function burst(x, y) {
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement("i"), a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 190;
+    p.className = "spark" + (i % 4 ? "" : " n");
+    p.style.cssText = `left:${x}px;top:${y}px;--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;animation-delay:${Math.random() * .15}s`;
+    stage.appendChild(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+function swap(el, txt) { el.textContent = txt; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); }
+
+let cur = -1;
+function go(i) {
+  i = Math.max(0, Math.min(N - 1, i));
+  if (i === cur) return;
+  slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("past", k < i); });
+  cur = i;
+  const s = slides[i];
+  swap($("#dur"), s.dataset.dur);
+  swap($("#crit"), s.dataset.crit);
+  $("#num").textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
+  $("#prog").style.width = (i + 1) / N * 100 + "%";
+  history.replaceState(null, "", "#" + (i + 1));
+  s.querySelectorAll(".cnt").forEach(countUp);
+  s.querySelectorAll(".type").forEach(typewrite);
+  if (s.dataset.burst) {
+    const [x, y, d] = s.dataset.burst.split(",").map(Number);
+    clearTimeout(s._b);
+    s._b = setTimeout(() => cur === i && burst(x, y), d);
+  }
+}
+
+// demo en vivo y nodo 3D (misma web, dentro de la presentación)
+const URLS = { demo: ["Demo en vivo · Monitoreo", "../index.html#monitoreo"], nodo: ["Nodo 3D · hardware, costos y AR", "../index.html#nodo"] };
+const frame = $("#ov iframe");
+frame.addEventListener("load", () => {
+  try { frame.contentWindow.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); }); } catch (e) { /* abierto como archivo local */ }
+});
+function openOv(k) {
+  const [t, u] = URLS[k];
+  $("#ovT").textContent = t;
+  $("#ovNew").href = u;
+  try { if (!frame.getAttribute("src")) throw 0; frame.contentWindow.location.hash = u.split("#")[1]; }
+  catch (e) { frame.src = u; }
+  $("#ov").classList.add("show");
+  frame.focus();
+}
+function closeAll() { $("#ov").classList.remove("show"); $("#lb").classList.remove("show"); }
+$$("[data-open]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); b.blur(); openOv(b.dataset.open); }));
+$("#ovX").onclick = closeAll;
+
+// fotos en grande
+$$(".pol").forEach(p => p.onclick = () => {
+  $("#lb img").src = p.querySelector("img").src;
+  $("#lb p").textContent = p.querySelector("figcaption").textContent;
+  $("#lb").classList.add("show");
+});
+$("#lb").onclick = closeAll;
+
+// cronómetro del pitch (10 min)
+let t0 = 0, tick;
+function toggleTimer() {
+  const el = $("#timer");
+  clearInterval(tick);
+  if (el.classList.contains("show")) { el.className = ""; return; }
+  t0 = Date.now();
+  const draw = () => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    el.textContent = `⏱ ${String(s / 60 | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")} / 10:00`;
+    el.className = "show" + (s >= 600 ? " over" : s >= 540 ? " warn" : "");
+  };
+  draw(); tick = setInterval(draw, 250);
+}
+const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+
+addEventListener("keydown", e => {
+  const k = e.key;
+  if (k === "Escape") { closeAll(); return; }
+  if ($("#ov").classList.contains("show") || $("#lb").classList.contains("show")) return;
+  if (["ArrowRight", "PageDown", " ", "ArrowDown"].includes(k)) { e.preventDefault(); go(cur + 1); }
+  else if (["ArrowLeft", "PageUp", "ArrowUp", "Backspace"].includes(k)) { e.preventDefault(); go(cur - 1); }
+  else if (k === "Home") go(0);
+  else if (k === "End") go(N - 1);
+  else if (/^[1-8]$/.test(k)) go(+k - 1);
+  else switch (k.toLowerCase()) {
+    case "f": fs(); break;
+    case "d": openOv("demo"); break;
+    case "n": openOv("nodo"); break;
+    case "t": toggleTimer(); break;
+    case "h": case "?": $("#hint").classList.toggle("hide"); break;
+  }
+});
+$("#bPrev").onclick = () => go(cur - 1);
+$("#bNext").onclick = () => go(cur + 1);
+$("#bFs").onclick = fs;
+$$("#nav button").forEach(b => b.addEventListener("click", () => b.blur()));
+
+// deslizar en pantalla táctil
+let sx = null;
+stage.addEventListener("pointerdown", e => sx = e.clientX);
+stage.addEventListener("pointerup", e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) go(cur + (e.clientX < sx ? 1 : -1)); sx = null; });
+
+// controles visibles solo al mover el mouse
+let idle;
+addEventListener("mousemove", () => {
+  document.body.classList.add("mouse");
+  clearTimeout(idle);
+  idle = setTimeout(() => document.body.classList.remove("mouse"), 2500);
+});
+setTimeout(() => $("#hint").classList.add("hide"), 7000);
+
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LumiAlerta · Monitoreo inteligente del alumbrado público</title>
+<meta name="description" content="LumiAlerta: nodos IoT que detectan postes de alumbrado apagados o prendidos de día, con IA que distingue fallas reales de anomalías externas. Hackathon Smart City San Marcos 2026.">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#1d1b18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LumiAlerta · Monitoreo inteligente del alumbrado público">
+<meta property="og:description" content="Nodos IoT que detectan postes apagados o prendidos de día, con IA que distingue fallas reales de anomalías externas. Hackathon Smart City San Marcos 2026.">
+<meta property="og:image" content="https://lumialerta-web.vercel.app/assets/logo_lumialerta.png">
+<meta property="og:url" content="https://lumialerta-web.vercel.app/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body class="night">
+
+<header class="top">
+  <a class="brand" href="#monitoreo" aria-label="Inicio">
+    <img src="assets/logos.png" alt="Universidad Nacional Mayor de San Marcos · CITE · Facultad de Ingeniería Electrónica y Eléctrica">
+    <img class="logo-mark" src="assets/icon-192.png" alt="Logo de LumiAlerta">
+    <span class="brand-txt"><b>LumiAlerta</b><small>Monitoreo inteligente del alumbrado público · Hackathon Smart City San Marcos 2026</small></span>
+  </a>
+  <div class="hdr-right">
+    <span class="chip" id="wxChip" title="Clima actual en la Ciudad Universitaria (Open-Meteo)">Clima: cargando…</span>
+    <span class="chip ok" id="liveChip">30 nodos en línea</span>
+    <button id="modeBtn" class="btn ink" title="Cambiar día / noche"><span id="modeIcon">🌙</span> <span id="clock">20:00</span> <small id="modeTxt">Noche</small></button>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <a href="#monitoreo" class="tab active" data-view="monitoreo"><b>Monitoreo</b><span>mapa en tiempo real</span></a>
+  <a href="#nodo" class="tab" data-view="nodo"><b>Nodo 3D</b><span>hardware, costos y AR</span></a>
+  <a href="#ia" class="tab" data-view="ia"><b>Inteligencia artificial</b><span>falla real o anomalía</span></a>
+  <a href="#como" class="tab" data-view="como"><b>Cómo funciona</b><span>arquitectura</span></a>
+</nav>
+
+<main>
+<!-- ======================= MONITOREO ======================= -->
+<section id="v-monitoreo" class="view active">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Centro de monitoreo · Ciudad Universitaria UNMSM</p>
+      <h1>Cada poste, vigilado en vivo.</h1>
+      <p class="lead">Treinta nodos reportan si su lámpara enciende, cuánto consume y qué voltaje recibe. Las reglas detectan la falla y la IA confirma si es real o una anomalía externa.</p>
+    </div>
+    <div class="intro-btns"><a class="btn" href="#nodo">Ver nodo 3D</a><a class="btn orange" href="#ia">Abrir IA</a></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><label>Postes operativos</label><b id="kOk">–</b><small id="kOkSub">&nbsp;</small></div>
+    <div class="kpi red"><label>Fallas reales</label><b id="kFail">0</b><small>Técnico notificado</small></div>
+    <div class="kpi amber"><label>Desperdicio</label><b id="kWaste">0</b><small>De día o consumo raro</small></div>
+    <div class="kpi violet"><label>Alertas falsas evitadas</label><b id="kAvoid">0</b><small>La IA filtró cortes y tensión</small></div>
+    <div class="kpi"><label>Tiempo de detección</label><b id="kDet">–</b><small>Hoy: días (por reclamos)</small></div>
+    <div class="kpi"><label>Pérdida proyectada</label><b id="kMoney">S/ 0</b><small id="kMoneySub">por mes si no se corrige</small></div>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <div class="step" data-i="0"><span>1</span><div><b>Lectura</b><small id="ps0">Esperando datos…</small></div></div>
+    <div class="arrow">→</div>
+    <div class="step" data-i="1"><span>2</span><div><b>Comparación</b><small id="ps1">Estado esperado según la hora</small></div></div>
+    <div class="arrow">→</div>
+    <div class="step" data-i="2"><span>3</span><div><b>Reglas + IA</b><small id="ps2">Falla real o anomalía externa</small></div></div>
+    <div class="arrow">→</div>
+    <div class="step" data-i="3"><span>4</span><div><b>Acción</b><small id="ps3">Alerta · Mapa · Orden de trabajo</small></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="panel mapcard">
+      <div class="phead">
+        <div><h2>Ciudad Universitaria</h2><small>Postes sobre calles reales · OpenStreetMap</small></div>
+        <button id="bHeat" class="btn sm">Mapa de calor de fallas</button>
+      </div>
+      <div id="map"></div>
+      <div class="legend">
+        <span><i class="dot ok"></i>Operativo</span>
+        <span><i class="dot fail"></i>Falla real</span>
+        <span><i class="dot waste"></i>Prendido de día / consumo anómalo</span>
+        <span><i class="dot ext"></i>Anomalía externa (IA)</span>
+        <span><i class="dot tech"></i>Técnico en camino</span>
+        <span><i class="zone"></i>Zona oscura</span>
+        <span id="heatLegend" class="heat-legend" hidden><i class="grad"></i>Fallas en 12 meses (histórico simulado)</span>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <div class="phead"><div><h2>Panel de demostración</h2><small>Simula eventos en la red</small></div></div>
+        <div class="pbody">
+          <div class="btns">
+            <button id="bFail" class="btn orange">Simular falla</button>
+            <button id="bAuto" class="btn">Fallas automáticas: OFF</button>
+            <button id="bCut" class="btn">Simular corte de circuito</button>
+            <button id="bSag" class="btn">Simular caída de tensión</button>
+            <button id="bFix" class="btn">Reparar todo</button>
+            <button id="bReport" class="btn">Vista del vecino (QR)</button>
+          </div>
+          <p class="hint">Haz clic en un poste para ver su voltaje, su historial y la opinión de la IA.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><div><h2>Poste en vivo <em class="tag real">Real</em></h2><small>La cámara de esta laptop es el sensor de luz de P-00</small></div></div>
+        <div class="pbody">
+          <div class="cam">
+            <video id="video" playsinline muted></video>
+            <div class="meter"><div id="meterFill"></div><div id="meterTh"></div></div>
+          </div>
+          <div class="camrow"><button id="bCam" class="btn">Activar cámara</button><span id="camState" class="hint">Apagada</span></div>
+          <label class="hint">Umbral de luz <input id="th" type="range" min="10" max="200" value="70"> <span id="thVal">70</span></label>
+        </div>
+      </div>
+
+      <div class="panel phone">
+        <div class="phead"><div><h2>Alerta al técnico</h2><small id="tgState">Telegram simulado</small></div><button id="bTg" class="link">configurar</button></div>
+        <div class="pbody"><div class="screen" id="chat"><p class="empty">Sin alertas. Todo en orden.</p></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><div><h2>Registro de eventos</h2><small>Hora simulada de la red</small></div></div>
+        <div class="pbody"><ul id="feed" class="feed"></ul></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= NODO 3D ======================= -->
+<section id="v-nodo" class="view">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Hardware del nodo · escala real</p>
+      <h1>El sensor que va en cada poste.</h1>
+      <p class="lead">Gíralo, separa sus piezas y ponlo sobre tu mesa en realidad aumentada. Cada número es un componente con su precio.</p>
+    </div>
+    <div class="intro-btns">
+      <div class="seg" role="group" aria-label="Vista del modelo"><button id="bAssembled" class="on">Ensamblado</button><button id="bExploded">Separar piezas</button></div>
+      <button id="bAR" class="btn orange">Ver en realidad aumentada</button>
+    </div>
+  </div>
+
+  <div class="nodo-grid">
+    <div class="panel viewer">
+      <div class="badge-note">Modelo 3D ilustrativo · 115 × 90 × 55 mm</div>
+      <model-viewer id="mv" src="assets/nodo.glb" ios-src="assets/nodo.usdz" alt="Modelo 3D del nodo LumiAlerta: caja IP65 con ESP32, sensores y fuente, montada en un poste"
+        ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="pan-y"
+        camera-orbit="28deg 74deg 0.56m" camera-target="0.01m -0.01m -0.02m" min-camera-orbit="auto auto 0.18m" max-camera-orbit="auto auto 0.9m"
+        field-of-view="30deg" shadow-intensity="1" exposure="1.05" environment-image="neutral" interaction-prompt="none">
+        <button slot="ar-button" id="arBtnInner" class="btn orange ar-inner">Ver en tu espacio (AR)</button>
+        <div class="ar-fallback" slot="ar-failure">Tu dispositivo no admite AR. Escanea el QR con un celular.</div>
+      </model-viewer>
+      <div class="viewer-foot">
+        <span class="hint" id="viewTxt">Vista: ensamblado</span>
+        <span class="hint">Arrastra para girar · rueda o pellizco para acercar · toca un número</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel cream" id="partCard">
+        <p class="eyebrow dark" id="partIdx">Componente · 1 de 7</p>
+        <h3 id="partName">ESP32 DevKit V1</h3>
+        <p id="partRole" class="role">Cerebro del nodo</p>
+        <p id="partDesc"></p>
+        <div class="part-meta"><span id="partSpec"></span><b id="partPrice"></b></div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><div><h2>Costo del nodo</h2><small>Precios referenciales · Lima, dic. 2026</small></div></div>
+        <div class="pbody">
+          <table class="bom" id="bom"></table>
+          <div class="budget"><div class="bar"><i id="budgetFill"></i></div><small id="budgetTxt"></small></div>
+          <p class="hint" id="optTxt"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="phead"><div><h2>Piloto en el campus</h2><small>Costo inicial estimado</small></div></div>
+        <div class="pbody pilot">
+          <div><span>30 nodos</span><b id="pNodes"></b></div>
+          <div><span>Gateway LoRa (1)</span><b>S/ 700</b></div>
+          <div><span>Nube en el piloto</span><b>S/ 0</b></div>
+          <div class="tot"><span>Total</span><b id="pTotal"></b></div>
+        </div>
+      </div>
+
+      <div class="panel ar-card">
+        <img src="assets/qr_nodo.png" alt="Código QR que abre la vista 3D del nodo en el celular">
+        <div><h3>Realidad aumentada</h3><p class="hint">Escanea con el celular, toca <b>Ver en tu espacio (AR)</b> y coloca el nodo sobre la mesa a tamaño real. Android y iPhone.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INTELIGENCIA ARTIFICIAL ======================= -->
+<section id="v-ia" class="view">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Modelo de machine learning</p>
+      <h1>¿Falla real o anomalía externa?</h1>
+      <p class="lead">Si se corta la energía de una calle, 10 postes se apagan a la vez, pero ninguna lámpara está malograda. La IA aprende patrones de consumo, voltaje y clima para no mandar técnicos por falsas alarmas.</p>
+    </div>
+    <div class="intro-btns"><button id="bRetrain" class="btn">Reentrenar modelo</button><button id="bWx" class="btn orange">Usar clima real de Lima</button></div>
+  </div>
+
+  <div class="ia-grid">
+    <div class="panel">
+      <div class="phead"><div><h2>Prueba el modelo</h2><small>Mueve las lecturas de un poste y mira qué decide la IA</small></div></div>
+      <div class="pbody">
+        <div class="presets" id="presets"></div>
+        <div id="sliders" class="sliders"></div>
+      </div>
+    </div>
+
+    <div class="ia-side">
+      <div class="panel cream verdict" id="verdict">
+        <p class="eyebrow dark">Decisión de la IA</p>
+        <h3 id="vName">–</h3>
+        <p id="vAction" class="role"></p>
+        <div id="vBars" class="pbars"></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><div><h2>Entrenamiento</h2><small id="trainInfo"></small></div></div>
+        <div class="pbody">
+          <canvas id="lossChart" width="520" height="150" aria-label="Curva de pérdida durante el entrenamiento"></canvas>
+          <div class="metrics" id="metrics"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="phead"><div><h2>Matriz de confusión</h2><small>Datos de prueba (20 %) que el modelo no vio</small></div></div>
+      <div class="pbody"><table class="cm" id="cm"></table></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><div><h2>Variables más importantes</h2><small>Peso promedio en el modelo</small></div></div>
+      <div class="pbody"><div id="imp" class="imp"></div></div>
+    </div>
+  </div>
+  <p class="note-strip"><b>Transparencia:</b> el modelo (regresión logística multinomial) se entrena aquí mismo, en tu navegador, con 3 000 lecturas sintéticas calibradas con valores reales de la red (225 V, lámparas de 150 W, clima de Lima). En el piloto con el CITE se reentrena con las lecturas reales de los nodos.</p>
+</section>
+
+<!-- ======================= CÓMO FUNCIONA ======================= -->
+<section id="v-como" class="view">
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Arquitectura</p>
+      <h1>Del poste a la acción.</h1>
+      <p class="lead">Cada poste avisa por sí solo. La plataforma compara lo que debería pasar con lo que realmente pasa y actúa en segundos.</p>
+    </div>
+  </div>
+  <div class="arch">
+    <div class="panel layer"><span class="lnum">1</span><h3>Nodo en el poste</h3><p>ESP32 con sensor de corriente, de voltaje y de luz. Mide si la lámpara enciende, cuánto consume y si hay energía en la red.</p><em class="tag sim">Simulado en la demo</em></div>
+    <div class="flow"><i></i><i></i><i></i></div>
+    <div class="panel layer"><span class="lnum">2</span><h3>Comunicación</h3><p>Una lectura cada 5 minutos por Wi-Fi o LoRa con el protocolo MQTT.</p><em class="tag sim">Simulado en la demo</em></div>
+    <div class="flow"><i></i><i></i><i></i></div>
+    <div class="panel layer core"><span class="lnum">3</span><h3>Plataforma + IA</h3><p>Reglas por horario, modelo de IA que separa fallas reales de anomalías externas, historial y KPIs.</p><em class="tag real">Funciona</em></div>
+    <div class="flow"><i></i><i></i><i></i></div>
+    <div class="panel layer"><span class="lnum">4</span><h3>Usuarios</h3><ul><li><b>Técnico:</b> alerta con ubicación</li><li><b>Municipalidad:</b> mapa, calor y KPIs</li><li><b>Serenazgo:</b> zonas oscuras</li><li><b>Vecino:</b> reporte con QR</li></ul><em class="tag real">Funciona</em></div>
+  </div>
+  <div class="cols">
+    <div class="panel"><div class="phead"><div><h2>Reglas de detección</h2><small>Primer filtro, antes de la IA</small></div></div>
+      <div class="pbody"><table class="tbl">
+        <tr><th>Hora</th><th>Esperado</th><th>Lectura</th><th>Resultado</th></tr>
+        <tr><td>Noche</td><td>Encendido</td><td>≈ 0 W</td><td><i class="dot fail"></i>Candidata a falla → IA</td></tr>
+        <tr><td>Cualquiera</td><td>225 V</td><td>Sin voltaje</td><td><i class="dot ext"></i>Candidata a corte → IA</td></tr>
+        <tr><td>Día</td><td>Apagado</td><td>&gt; 10 W</td><td><i class="dot waste"></i>Desperdicio → alerta</td></tr>
+        <tr><td>Noche</td><td>150 W</td><td>±20 % o más</td><td><i class="dot waste"></i>Consumo anómalo</td></tr>
+      </table></div>
+    </div>
+    <div class="panel"><div class="phead"><div><h2>Transparencia de la demo</h2><small>Qué es real y qué es simulado</small></div></div>
+      <div class="pbody"><table class="tbl">
+        <tr><td><em class="tag real">Funciona</em></td><td>Plataforma, reglas, modelo de IA, mapa de calor, alertas, reporte vecinal, poste en vivo con la cámara y clima real de Lima.</td></tr>
+        <tr><td><em class="tag sim">Simulado</em></td><td>Los 30 nodos, el historial de fallas del mapa de calor y los datos de entrenamiento de la IA.</td></tr>
+        <tr><td><em class="tag todo">Falta</em></td><td>Nodo físico ESP32, piloto en el campus y reentrenar la IA con lecturas reales, con el Laboratorio Smart Campus del CITE.</td></tr>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<footer class="team">
+  <div class="team-brand"><img class="logo-mark" src="assets/icon-192.png" alt=""><div><h2>Equipo LumiAlerta</h2><small>Hackathon Smart City San Marcos 2026 · Desafío 2: Energía · UNMSM – FIEE – CITE</small></div></div>
+  <ul>
+    <li><b>Fabricio Ricapa</b><span>UTEC · representante</span></li>
+    <li><b>Mario Paucar</b><span>UTEC</span></li>
+    <li><b>Luis Quispe</b><span>UTEC</span></li>
+    <li><b>Wesley Laura</b><span>UTEC</span></li>
+    <li><b>Mathias Vilca</b><span>PUCP</span></li>
+  </ul>
+</footer>
+</main>
+
+<!-- Vista del vecino (lo que vería al escanear el QR del poste) -->
+<div class="modal" id="mReport">
+  <div class="mobile">
+    <div class="mtop">LumiAlerta · Reporte vecinal</div>
+    <p>¿Ves algo raro en este poste?</p>
+    <label>Poste <select id="rPost"></select></label>
+    <label>Problema
+      <select id="rType"><option>Está apagado</option><option>Parpadea</option><option>Prendido de día</option></select>
+    </label>
+    <label>Comentario <input id="rMsg" placeholder="Opcional"></label>
+    <div class="mbtns"><button class="btn" data-close>Cancelar</button><button id="rSend" class="btn orange">Enviar reporte</button></div>
+    <p id="rOut" class="hint"></p>
+  </div>
+</div>
+
+<!-- Telegram real (opcional) -->
+<div class="modal" id="mTg">
+  <div class="mobile">
+    <div class="mtop">Telegram real (opcional)</div>
+    <p class="hint">Crea un bot con @BotFather, escríbele un mensaje y pega aquí su token y tu chat id. Se guarda solo en este navegador.</p>
+    <label>Token del bot <input id="tgToken" placeholder="123456:ABC…"></label>
+    <label>Chat id <input id="tgChat" placeholder="123456789"></label>
+    <div class="mbtns"><button class="btn" data-close>Cerrar</button><button id="tgSave" class="btn orange">Guardar</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="ml.js"></script>
+<script src="app.js"></script>
+<script src="nodo.js"></script>
+</body>
+</html>
