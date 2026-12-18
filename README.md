@@ -46,6 +46,6 @@ El token de Telegram se guarda solo en el navegador; no se sube al repositorio.
 
 ## Equipo
 
-Fabricio Ricapa (UTEC, representante) · Mario Paucar (UTEC) · Luis Quispe (UTEC) · Wesley Laura (UTEC) · Mathias Vilca (PUCP)
+Fabricio Ricapa (UTEC, representante) · Mario Paucar (UTEC) · Wesley Laura (UTEC) · Mathias Vilca (PUCP)
 
 Se usó IA como apoyo en el desarrollo del código.
